@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Finish Line Planner — Powerful Progress</title>
+<meta name="description" content="Turn one goal into a paced plan with a deadline, checkpoints and today's action. Free. The arithmetic behind the Powerful Progress app." />
+<meta property="og:title" content="The Finish Line Planner — Powerful Progress" />
+<meta property="og:description" content="One goal. A number. A deadline. Get your daily pace, four checkpoints and today's action in ten seconds." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Spectral:ital,wght@1,400&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#1A1A1A; --card:#1E1E1E; --line:#3F3F3F; --line-em:#5A5A5A;
+    --text:#FFFFFF; --muted:#9A9A9A; --faint:#6A6A6A; --grid:#2E2E2E; --inv:#1A1A1A;
+    --green:#5fd17f; --green-bg:rgba(95,209,127,.13);
+    --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --head:'Archivo',var(--sans);
+    --serif:'Spectral',Georgia,'Times New Roman',serif;
+    --radius:13px; --maxw:640px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+  .em{font-family:var(--serif);font-style:italic;font-weight:400}
+  .muted{color:var(--muted)}
+
+  .emblem{width:60px;height:60px;border-radius:50%;border:1.4px solid var(--text);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--head);line-height:1.05;gap:3px}
+  .emblem span{font-size:9.5px;letter-spacing:.02em;font-weight:500}
+  .emblem .em-line{display:block;width:30px;height:1px;background:var(--text);opacity:.85}
+
+  header{padding:44px 0 28px;text-align:center}
+  .eyebrow{font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  header .eyebrow{margin-top:18px}
+  h1{font-family:var(--head);font-weight:700;font-size:clamp(28px,7vw,40px);line-height:1.08;letter-spacing:-0.025em;margin:10px auto 0;max-width:14ch;text-wrap:balance}
+  header p.lead{max-width:36ch;margin:14px auto 0;font-size:15px;line-height:1.5;color:var(--muted)}
+
+  .card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:22px 20px;margin-top:18px}
+  .field{margin-top:18px}
+  .field:first-child{margin-top:0}
+  label.l{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-weight:500}
+  input[type=text],input[type=number],input[type=email],input[type=date]{width:100%;background:var(--bg);border:1.5px solid var(--line);color:var(--text);font-size:16px;padding:14px 16px;border-radius:var(--radius);outline:none;font-family:var(--sans);transition:border .15s ease;-webkit-appearance:none}
+  input:focus{border-color:var(--line-em)}
+  input::placeholder{color:var(--faint)}
+  .row{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+  .pills{display:flex;flex-wrap:wrap;gap:8px}
+  .pill{border:1.5px solid var(--line);background:var(--bg);color:var(--text);border-radius:999px;padding:10px 16px;font-size:14px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:border .15s ease,background .15s ease;position:relative}
+  .pill[aria-pressed=true]{border-color:var(--text);background:var(--text);color:var(--inv)}
+  .pill .rec{display:inline-block;margin-left:7px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--green);font-weight:600}
+  .pill[aria-pressed=true] .rec{color:#1f7a3a}
+  #customDate{margin-top:10px;display:none}
+  #customDate.show{display:block}
+  .btn{display:block;width:100%;font-weight:600;font-size:16px;padding:16px 28px;border-radius:var(--radius);cursor:pointer;border:none;font-family:var(--sans);transition:transform .15s ease,opacity .15s ease;margin-top:22px}
+  .btn-primary{background:var(--text);color:var(--inv)}
+  .btn:active{transform:scale(.99)}
+  .btn[disabled]{opacity:.5;cursor:default}
+  .hint{font-size:13px;color:var(--faint);margin-top:10px;text-align:center}
+  .err{color:#ff8a8a;font-size:13px;margin-top:10px;display:none}
+  .err.show{display:block}
+
+  /* PLAN */
+  #plan{display:none}
+  #plan.show{display:block}
+  .plan-head .eyebrow{color:var(--green)}
+  .plan-goal{font-family:var(--serif);font-style:italic;font-size:26px;line-height:1.15;margin-top:6px}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .tile{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px}
+  .tile .k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .tile .v{font-family:var(--head);font-weight:600;font-size:19px;letter-spacing:-0.01em;margin-top:5px;line-height:1.15}
+  .tile .s{font-size:12px;color:var(--faint);margin-top:4px}
+  .cps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .cp{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+  .cp .d{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .cp .n{font-family:var(--head);font-weight:600;font-size:16px;margin-top:3px}
+  .today{margin-top:18px;border:1.5px solid var(--line-em);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+  .today .dot{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line-em);flex:none;margin-top:3px}
+  .today .t{font-size:16px;font-weight:600}
+  .today .s{font-size:13px;color:var(--muted);margin-top:2px}
+  .honest{font-size:13px;color:var(--muted);margin-top:16px;line-height:1.55}
+
+  /* EMAIL GATE */
+  #gate .card{border-color:var(--line-em)}
+  #gate h2{font-family:var(--head);font-weight:700;font-size:22px;letter-spacing:-0.02em;line-height:1.15}
+  #gate p{color:var(--muted);font-size:14px;margin-top:8px}
+  .signup{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .signup input[type=email]{flex:1;min-width:200px}
+  .signup .btn{width:auto;margin-top:0;white-space:nowrap}
+  .scarcity{margin-top:12px;font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:8px}
+  .gdot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px var(--green-bg);flex:none}
+  .formMsg{margin-top:10px;font-size:14px;color:var(--green);min-height:1.2em}
+
+  /* WEEK 1 */
+  #week{display:none}
+  #week.show{display:block}
+  .week-list{margin-top:14px;display:grid;gap:8px}
+  .day{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:start}
+  .day .dn{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+  .day .pa{font-size:15px;font-weight:600}
+  .day .sa{font-size:13px;color:var(--muted);margin-top:2px}
+  .tools{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--text);width:auto;margin-top:0;padding:12px 18px;font-size:14px}
+  .next{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+  .next a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+
+  footer{padding:44px 0 40px;text-align:center;border-top:1px solid var(--grid);margin-top:48px}
+  .foot-copy{margin-top:14px;font-size:13px;color:var(--muted)}
+  .foot-legal{margin-top:8px;font-size:12px;color:var(--faint)}
+  .foot-legal a{color:var(--faint)}
+
+  @media print{
+    body{background:#fff;color:#000}
+    header,#gate,#form,footer,.tools,.next{display:none!important}
+    .card,.tile,.cp,.day,.today{border-color:#bbb;background:#fff;color:#000}
+    .tile .k,.cp .d,.day .dn,.eyebrow,.muted,.day .sa,.tile .s,.today .s,.honest{color:#555}
+    #plan,#week{display:block!important}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="emblem"><span>Powerful</span><span class="em-line"></span><span>Progress</span></div>
+    <div class="eyebrow">Free · The math behind the app</div>
+    <h1>Turn a goal into a plan you can't argue with.</h1>
+    <p class="lead">One goal. A number. A deadline. Ten seconds later you have your daily pace, four checkpoints and today's action.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- INPUT -->
+  <section class="card" id="form" aria-label="Build your plan">
+    <div class="field">
+      <label class="l" for="goal">What do you want to finish?</label>
+      <input type="text" id="goal" placeholder="Read 12 books" maxlength="80" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label class="l">How much, in total?</label>
+      <div class="row">
+        <input type="number" id="amount" placeholder="60" min="1" max="1000000" inputmode="numeric" />
+        <input type="text" id="unit" placeholder="workouts / pages / km" maxlength="24" autocomplete="off" />
+      </div>
+    </div>
+    <div class="field">
+      <label class="l">By when?</label>
+      <div class="pills" id="deadlinePills">
+        <button type="button" class="pill" data-days="30">30 days</button>
+        <button type="button" class="pill" data-days="60">60 days</button>
+        <button type="button" class="pill" data-days="90" aria-pressed="true">90 days</button>
+        <button type="button" class="pill" data-days="custom">Pick a date</button>
+      </div>
+      <input type="date" id="customDate" aria-label="Deadline date" />
+    </div>
+    <div class="field">
+      <label class="l">Rhythm</label>
+      <div class="pills" id="rhythmPills">
+        <button type="button" class="pill" data-rhythm="daily" aria-pressed="true">Daily<span class="rec" id="recDaily" hidden>Recommended</span></button>
+        <button type="button" class="pill" data-rhythm="weekly">Weekly<span class="rec" id="recWeekly" hidden>Recommended</span></button>
+      </div>
+    </div>
+    <div class="err" id="err"></div>
+    <button type="button" class="btn btn-primary" id="build">Build my plan →</button>
+    <p class="hint">No account. No app. Just the arithmetic.</p>
+  </section>
+
+  <!-- PLAN -->
+  <section class="card" id="plan" aria-live="polite">
+    <div class="plan-head">
+      <div class="eyebrow">Your plan is ready</div>
+      <div class="plan-goal" id="pGoal">Read 1 000 pages</div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><div class="k">Pace</div><div class="v" id="pPace">11 pages</div><div class="s" id="pPaceSub">per day</div></div>
+      <div class="tile"><div class="k">Deadline</div><div class="v" id="pDeadline">9 Nov</div><div class="s" id="pDeadlineSub">90 days from today</div></div>
+      <div class="tile"><div class="k">Finish line</div><div class="v" id="pFinish">1 000 pages</div><div class="s">the number that ends this</div></div>
+      <div class="tile"><div class="k">Days you can miss</div><div class="v" id="pSlack">0</div><div class="s" id="pSlackSub">before the pace has to change</div></div>
+    </div>
+    <div class="field" style="margin-top:18px">
+      <label class="l">Checkpoints</label>
+      <div class="cps" id="cps"></div>
+    </div>
+    <div class="today">
+      <div class="dot"></div>
+      <div>
+        <div class="t" id="tAction">Read 11 pages today</div>
+        <div class="s">Today's pace action. One thing. It moves the number.</div>
+      </div>
+    </div>
+    <p class="honest">In Powerful Progress an AI coach writes today's action, adds the small thing that makes it happen, and recalculates the pace when you miss a day. Here it's the arithmetic. It's enough to start.</p>
+  </section>
+
+  <!-- EMAIL GATE -->
+  <section id="gate" style="display:none">
+    <div class="card">
+      <h2>Unlock week 1 — and get the app first</h2>
+      <p>Enter your email and I'll unlock your first seven days of actions right here, and put you on the Powerful Progress waitlist. The first 100 on the list lock in lifetime pricing.</p>
+      <form action="https://app.kit.com/forms/9423654/subscriptions" method="post" id="planForm">
+        <div class="signup">
+          <input type="email" name="email_address" placeholder="you@example.com" required aria-label="Email address" />
+          <button type="submit" class="btn btn-primary">Unlock week 1</button>
+        </div>
+      </form>
+      <div class="scarcity"><span class="gdot"></span><span>No spam. One email every few days, then the founding offer.</span></div>
+      <div class="formMsg" id="formMsg" role="status"></div>
+    </div>
+  </section>
+
+  <!-- WEEK 1 -->
+  <section class="card" id="week">
+    <div class="eyebrow">Week 1</div>
+    <div class="plan-goal" style="font-size:22px" id="wGoal">Seven days. Seven actions.</div>
+    <div class="week-list" id="weekList"></div>
+    <div class="tools">
+      <button type="button" class="btn btn-ghost" onclick="window.print()">Print / save as PDF</button>
+      <button type="button" class="btn btn-ghost" id="copyBtn">Copy plan as text</button>
+    </div>
+    <div class="next">You're on the list. The first email is on its way — it has the three-line framework the whole app is built on. Want to see what the app does with this plan? <a href="/?src=planner">Here's the walkthrough.</a></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="emblem"><span>Powerful</span><span class="em-line"></span><span>Progress</span></div>
+    <div class="foot-copy">© Powerful Progress 2026</div>
+    <div class="foot-legal"><a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; <a href="/support">Support</a></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var ENDPOINT = 'https://app.kit.com/forms/9423654/subscriptions';
+  var state = { days:90, custom:null, rhythm:'daily', plan:null };
+
+  // ---------- source tracking (same rule as the front page) ----------
+  function getSource(){
+    var KEY='pp_src';
+    try{
+      var q=new URLSearchParams(location.search);
+      var fromUrl=(q.get('src')||q.get('utm_source')||'').trim().toLowerCase().slice(0,40);
+      if(fromUrl){ sessionStorage.setItem(KEY, fromUrl); return fromUrl; }
+      var saved=sessionStorage.getItem(KEY); if(saved) return saved;
+      if(document.referrer){ var host=new URL(document.referrer).hostname.replace(/^(www|l|lm|m)\./,''); if(host && host.indexOf('powerfulprogress.app')===-1){ sessionStorage.setItem(KEY,'ref:'+host); return 'ref:'+host; } }
+    }catch(e){}
+    return 'planner';
+  }
+  getSource();
+
+  // ---------- helpers ----------
+  var $=function(id){ return document.getElementById(id); };
+  function fmtNum(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
+  function fmtDate(d){ return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}); }
+  function addDays(d,n){ var x=new Date(d); x.setDate(x.getDate()+n); return x; }
+  function today(){ var t=new Date(); t.setHours(0,0,0,0); return t; }
+  function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+  // Support actions: the small thing that makes the pace action happen.
+  var SUPPORT = [
+    { test:/work ?out|session|train|gym|lift|exercise|practice/i, list:["Lay your kit out tonight","Book the exact hour in your calendar","Pack your bag before you sleep","Decide which session it is before you leave the house","Tell one person you're training today","Put your shoes by the door","Set the alarm ten minutes earlier"] },
+    { test:/page|book|read|chapter/i, list:["Put the book where you'll see it tonight","Decide the exact time you'll read","Leave your phone in another room for twenty minutes","Read the first page before you check anything else","Bring the book with you today","Set a timer for fifteen minutes and start","Read in the same chair every time"] },
+    { test:/km|mile|run|walk|ride|swim|step/i, list:["Put your shoes by the door","Plan the route now, not later","Lay your clothes out tonight","Charge your watch or phone","Decide the time before you decide the distance","Tell one person you're going","Go before you sit down"] },
+    { test:/word|write|essay|article|post|script|draft|blog/i, list:["Open the document before breakfast","Write the first ugly sentence tonight","Decide what tomorrow's section is about","Close every other tab first","Set a timer for twenty-five minutes","Write before you read anything","Leave a half-finished sentence to pick up tomorrow"] },
+    { test:/lesson|course|module|video|lecture|study|hour|flashcard|word/i, list:["Decide the exact time you'll sit down","Open the material before you open your phone","Write down one question to answer today","Study in the same place every time","Tell one person what you're learning","Set a timer for twenty-five minutes","Review yesterday's notes for two minutes first"] },
+    { test:/call|client|lead|email|outreach|pitch|sale|apply|application/i, list:["Write the list of names tonight","Draft the first message before breakfast","Do the hardest one first","Block thirty minutes and put your phone face down","Decide what you'll say in one sentence","Send one before you check anything else","Log every answer, even the noes"] },
+    { test:/kr|nok|usd|\$|€|£|sav|money|pay|debt/i, list:["Move the money the moment you get paid","Decide what you won't buy this week","Check the number before you check social media","Write the total on a note by your bed","Cancel one thing you don't use","Tell one person the number","Round up, not down"] }
+  ];
+  var DEFAULT_SUPPORT = ["Decide the exact time you'll do it","Remove the one thing that stopped you last time","Tell one person what you're doing today","Do it before you check your phone","Set a timer and start badly","Prepare tonight what tomorrow needs","Same time, same place, every day"];
+  function supportList(goal, unit){
+    var s=(goal+' '+unit);
+    for(var i=0;i<SUPPORT.length;i++){ if(SUPPORT[i].test.test(s)) return SUPPORT[i].list; }
+    return DEFAULT_SUPPORT;
+  }
+
+  // Pace action verb: keep it dumb and honest.
+  function paceAction(goal, n, unit){
+    var g=goal.trim();
+    var verb = /^(read|write|run|walk|do|complete|finish|make|send|learn|save|study|practice|lift|swim|ride|cook|build|call|record|post|ship|sell|lose|gain)\b/i.exec(g);
+    var v = verb ? cap(verb[1].toLowerCase()) : 'Complete';
+    return v+' '+fmtNum(n)+' '+unit;
+  }
+
+  // ---------- pills ----------
+  function pillGroup(id, attr, onPick){
+    var wrap=$(id);
+    wrap.addEventListener('click', function(e){
+      var b=e.target.closest('.pill'); if(!b) return;
+      wrap.querySelectorAll('.pill').forEach(function(p){ p.setAttribute('aria-pressed','false'); });
+      b.setAttribute('aria-pressed','true');
+      onPick(b.getAttribute(attr));
+    });
+  }
+  pillGroup('deadlinePills','data-days', function(v){
+    if(v==='custom'){ state.days='custom'; $('customDate').classList.add('show'); $('customDate').focus(); }
+    else { state.days=parseInt(v,10); $('customDate').classList.remove('show'); }
+    recommend();
+  });
+  pillGroup('rhythmPills','data-rhythm', function(v){ state.rhythm=v; });
+  $('customDate').min = addDays(today(),2).toISOString().slice(0,10);
+  $('customDate').addEventListener('change', recommend);
+  $('amount').addEventListener('input', recommend);
+
+  function totalDays(){
+    if(state.days==='custom'){
+      var v=$('customDate').value; if(!v) return null;
+      var d=new Date(v+'T00:00:00'); var n=Math.round((d-today())/86400000);
+      return n>=2 ? n : null;
+    }
+    return state.days;
+  }
+  // The app recommends a rhythm from the maths: under one unit a day, weekly reads better.
+  function recommend(){
+    var n=parseFloat($('amount').value), d=totalDays();
+    var weekly = (n>0 && d) ? (n/d < 1) : false;
+    $('recDaily').hidden = weekly || !(n>0 && d);
+    $('recWeekly').hidden = !weekly;
+  }
+
+  // ---------- build ----------
+  $('build').addEventListener('click', function(){
+    var goal=$('goal').value.trim(), n=parseFloat($('amount').value), unit=$('unit').value.trim().toLowerCase(), d=totalDays();
+    var err=$('err'); err.classList.remove('show');
+    if(!goal){ return fail('Name the goal. "Read 12 books", not "read more".'); }
+    if(!(n>0)){ return fail('It needs a number. A goal you can\'t count is a goal you can\'t finish.'); }
+    if(!unit){ return fail('What is the number counting? Pages, workouts, km…'); }
+    if(!d){ return fail('Pick a deadline at least two days out.'); }
+    function fail(m){ err.textContent=m; err.classList.add('show'); }
+
+    var start=today(), deadline=addDays(start,d);
+    var weeks=Math.max(1, Math.ceil(d/7));
+    var pace = state.rhythm==='weekly' ? Math.ceil(n/weeks) : Math.ceil(n/d);
+    var paceUnit = state.rhythm==='weekly' ? 'per week' : 'per day';
+    var slack = state.rhythm==='weekly' ? 0 : Math.max(0, d - Math.ceil(n/pace));
+    var cps=[0.25,0.5,0.75,1].map(function(f){ return { day:Math.round(d*f), value:Math.round(n*f), date:addDays(start,Math.round(d*f)) }; });
+
+    state.plan={goal:goal,n:n,unit:unit,days:d,deadline:deadline,pace:pace,rhythm:state.rhythm,cps:cps};
+
+    $('pGoal').textContent = cap(goal);
+    $('pPace').textContent = fmtNum(pace)+' '+unit;
+    $('pPaceSub').textContent = paceUnit + (state.rhythm==='weekly' ? ' · '+weeks+' weeks' : ' · '+d+' days');
+    $('pDeadline').textContent = fmtDate(deadline);
+    $('pDeadlineSub').textContent = d+' days from today';
+    $('pFinish').textContent = fmtNum(n)+' '+unit;
+    $('pSlack').textContent = String(slack);
+    $('pSlackSub').textContent = slack===0 ? 'the pace already uses every day' : 'before the pace has to change';
+    $('cps').innerHTML = cps.map(function(c){ return '<div class="cp"><div class="d">Day '+c.day+'</div><div class="n">'+fmtNum(c.value)+'</div></div>'; }).join('');
+    $('tAction').textContent = state.rhythm==='weekly' ? paceAction(goal,pace,unit)+' this week' : paceAction(goal,pace,unit)+' today';
+
+    $('plan').classList.add('show');
+    $('gate').style.display='block';
+    $('week').classList.remove('show');
+    $('formMsg').textContent='';
+    setTimeout(function(){ $('plan').scrollIntoView({behavior:'smooth',block:'start'}); }, 50);
+  });
+
+  // ---------- email gate → Kit, then unlock week 1 ----------
+  var form=$('planForm'), msg=$('formMsg');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var input=form.querySelector('input[name="email_address"]'), email=(input.value||'').trim();
+    if(!email || !state.plan) return;
+    var btn=form.querySelector('button[type=submit]'); var label=btn.textContent; btn.disabled=true; btn.textContent='Unlocking…';
+    var p=state.plan;
+    var body=new URLSearchParams();
+    body.append('email_address', email);
+    body.append('fields[source]', getSource());
+    body.append('fields[goal]', (cap(p.goal)+' — '+fmtNum(p.n)+' '+p.unit+' by '+fmtDate(p.deadline)+' ('+p.days+' days, '+p.rhythm+')').slice(0,200));
+    fetch(ENDPOINT,{method:'POST',mode:'no-cors',body:body}).then(done).catch(done);
+    function done(){
+      msg.textContent="You're in. Week 1 is below — and your first email lands within a minute (check Promotions if it isn't in your inbox).";
+      renderWeek(); form.reset(); btn.disabled=false; btn.textContent=label;
+      try{ sessionStorage.setItem('pp_unlocked','1'); }catch(e){}
+      setTimeout(function(){ $('week').scrollIntoView({behavior:'smooth',block:'start'}); }, 50);
+    }
+  });
+
+  function renderWeek(){
+    var p=state.plan, sup=supportList(p.goal,p.unit), rows=[];
+    var perDay = p.rhythm==='weekly' ? Math.ceil(p.pace/7) : p.pace;
+    var remaining = p.rhythm==='weekly' ? p.pace : null;
+    for(var i=0;i<7;i++){
+      var d=addDays(today(),i);
+      var amt = perDay;
+      if(remaining!==null){ amt=Math.min(perDay, Math.max(0,remaining)); remaining-=amt; }
+      var pa = amt>0 ? paceAction(p.goal, amt, p.unit) : 'Rest — the week\'s number is covered';
+      rows.push('<div class="day"><div class="dn">'+(i===0?'Today':fmtDate(d))+'</div><div><div class="pa">'+pa+'</div><div class="sa">'+sup[i%sup.length]+'</div></div></div>');
+    }
+    $('wGoal').textContent = cap(p.goal)+' — week 1 of '+Math.max(1,Math.ceil(p.days/7));
+    $('weekList').innerHTML = rows.join('');
+    $('week').classList.add('show');
+  }
+
+  $('copyBtn').addEventListener('click', function(){
+    var p=state.plan; if(!p) return;
+    var lines=[cap(p.goal), 'Finish line: '+fmtNum(p.n)+' '+p.unit+' by '+fmtDate(p.deadline)+' ('+p.days+' days)', 'Pace: '+fmtNum(p.pace)+' '+p.unit+' '+(p.rhythm==='weekly'?'per week':'per day'), 'Checkpoints: '+p.cps.map(function(c){ return 'day '+c.day+' = '+fmtNum(c.value); }).join(', '), '', 'Week 1:'];
+    document.querySelectorAll('#weekList .day').forEach(function(r){ lines.push(r.querySelector('.dn').textContent+': '+r.querySelector('.pa').textContent+' — '+r.querySelector('.sa').textContent); });
+    lines.push('', 'Made with the Finish Line Planner — powerfulprogress.app/plan');
+    var t=lines.join('\n');
+    if(navigator.clipboard){ navigator.clipboard.writeText(t).then(function(){ $('copyBtn').textContent='Copied'; setTimeout(function(){ $('copyBtn').textContent='Copy plan as text'; },1500); }); }
+  });
+})();
+</script>
+</body>
+</html>

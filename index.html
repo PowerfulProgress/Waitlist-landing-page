@@ -4,583 +4,413 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Powerful Progress — Goals with endpoints</title>
-<meta name="description" content="The goal completion app that respects your time. Join the waitlist." />
+<meta name="description" content="A goal coach app. One real goal, a deadline, and a plan that tells you exactly what to do today. Join the waitlist." />
 <meta property="og:title" content="Powerful Progress — Goals with endpoints" />
-<meta property="og:description" content="The goal completion app that respects your time. Join the waitlist." />
+<meta property="og:description" content="A goal coach app. One real goal, a deadline, and a plan that tells you exactly what to do today. Join the waitlist." />
 <meta property="og:type" content="website" />
+<meta property="og:image" content="https://powerfulprogress.app/shots/og.jpg" />
+<meta name="theme-color" content="#000000" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Spectral:ital,wght@1,400&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Spectral:ital,wght@1,400&display=swap" rel="stylesheet" />
 <style>
   :root{
-    /* Palette lifted from the app: lib/onboarding/onboarding_theme.dart.
-       Cards are defined by a VISIBLE BORDER, not by a darker fill — the fill
-       sits four values above the page and the border does the work. Filling
-       cards darker than the page is what made the app feel heavy before. */
-    --bg:#1A1A1A;          /* the page */
-    --card:#1E1E1E;        /* a card: barely above bg, deliberately */
-    --line:#3F3F3F;        /* the standard border — this is what makes a card */
-    --line-em:#5A5A5A;     /* one step brighter: the thing to pick out */
+    /* The app's own dark palette (lib/theme.dart, AppPalette.dark): a black page,
+       cards #141414, card edges #1D1E22, sheets and fields #1C1C1E. */
+    --bg:#000000;
+    --card:#141414;
+    --sheet:#1C1C1E;
+    --line:#1D1E22;
+    --line-em:#2C2D31;
     --text:#FFFFFF;
-    --muted:#9A9A9A;       /* body/secondary — 6.19:1 on bg, measured */
-    --faint:#6A6A6A;       /* placeholders, disabled marks, captions */
-    --grid:#2E2E2E;        /* chart gridlines: inside a card, below --line */
-    --inv:#1A1A1A;         /* text on a light fill */
-    --green:#5fd17f;
-    --green-bg:rgba(95,209,127,.13);
-
+    --text2:#C3C7CE;
+    --hint:#A9AEB7;
+    --faint:#7C818A;
+    --fainter:#5C6068;
+    --grid:#2E2E2E;
+    --glow:#F2F0EB;
+    --success:#7ED4A0;
+    --warn:#FFD60A;
     --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
-    --head:'Archivo',var(--sans);
-    --serif:'Spectral',Georgia,'Times New Roman',serif;  /* ITALIC, emphasis lines only */
-    --radius:13px;
-    --maxw:1080px;
+    --head:'Plus Jakarta Sans',var(--sans);
+    --serif:'Spectral',Georgia,'Times New Roman',serif;
+    --radius:16px;
+    --radius-lg:24px;
+    --wrap:1120px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
-  a{color:inherit;text-decoration:none}
-  /* The emphasis face. ITALIC ONLY, and only on an emphasis line — the one
-     phrase per section that carries the weight. Never on numbers, never on
-     body copy: that is the rule the app's theme states and the reason the
-     pairing reads as deliberate rather than decorative. */
-  .em{font-family:var(--serif);font-style:italic;font-weight:400}
-  .muted{color:var(--muted)}
-
-  /* scroll reveal */
-  .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.22,.61,.36,1),transform .8s cubic-bezier(.22,.61,.36,1)}
+  img{display:block;max-width:100%}
+  a{color:inherit}
+  .wrap{width:100%;max-width:var(--wrap);margin:0 auto;padding:0 24px}
+  h1,h2,h3,.head{font-family:var(--head);letter-spacing:-.02em;line-height:1.1}
+  .em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:0}
+  .muted{color:var(--hint)}
+  .eyebrow{font-family:var(--head);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.22,.61,.36,1),transform .7s cubic-bezier(.22,.61,.36,1)}
   .reveal.visible{opacity:1;transform:none}
-  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+  .d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.phone-float{animation:none!important}.sweep::after{animation:none!important}}
 
-  /* EMBLEM — a wordmark, so Archivo rather than the emphasis face. */
-  .emblem{width:96px;height:96px;border-radius:50%;border:1.4px solid var(--text);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--head);line-height:1.05;gap:5px}
-  .emblem span{font-size:14px;letter-spacing:.02em;font-weight:500}
-  .emblem .em-line{display:block;width:46px;height:1px;background:var(--text);opacity:.85}
-  .emblem.small{width:60px;height:60px;gap:3px}
-  .emblem.small span{font-size:9.5px}
-  .emblem.small .em-line{width:28px}
-
-  /* HERO — mobile first, everything scoped to .hero so the final CTA section
-     (which shares .signup and .btn) is untouched. */
-  header.hero{text-align:center;padding:32px 0 56px}
-  .hero .hero-grid{display:block}
-
-  /* The measure. ~330px on a 390 viewport — the previous full-bleed column
-     read as a wall of text. The sub keeps its own tighter measure inside. */
-  .hero-copy{max-width:85vw;margin:0 auto}
-
-  .hero .mark{display:block;width:76px;height:76px;margin:0 auto}
-
-  .hero .eyebrow-hero{margin:22px 0 0;font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-
-  /* ONE LINE, ALWAYS. Sized off the viewport rather than a fixed step, so the
-     headline shrinks to fit instead of wrapping: 6.9vw puts it near 27px at
-     390 and hits the 54px ceiling around 780. white-space:nowrap is the
-     guarantee — the clamp is what stops it needing to be enforced. */
-  .hero h1{font-family:var(--head);font-weight:700;font-size:clamp(26px,8.3vw,54px);line-height:1.05;letter-spacing:-0.025em;margin:10px 0 0;white-space:nowrap}
-  .hero h1 .em{display:block;font-weight:400;font-size:.85em;line-height:1.1;letter-spacing:-0.01em;margin-top:.06em;white-space:nowrap}
-
-  .hero p.lead{max-width:32ch;margin:16px auto 0;font-size:15px;line-height:1.5;color:var(--muted)}
-
-  .hero .signup{margin:24px auto 0;max-width:100%}
-  .hero .signup form{flex-direction:column;gap:12px}
-  .hero .signup input[type=email],.hero .signup .btn{width:100%}
-  .hero .scarcity{margin-top:12px;font-size:13px;color:var(--faint)}
-  .hero .scarcity .nb{white-space:nowrap}
-  .hero .social-proof{margin-top:20px;font-size:13px;color:var(--muted)}
-
-  /* The product shot is desktop-only; on mobile the mockups stay in their
-     section below, untouched. */
-  .hero-shot{display:none}
-
-  @media(min-width:640px){
-    header.hero{padding:56px 0 80px}
-    .hero-copy{max-width:560px}
-    .hero .mark{width:96px;height:96px}
-    .hero .eyebrow-hero{margin-top:26px;font-size:11.5px}
-    .hero h1{margin-top:12px}
-    .hero p.lead{font-size:16.5px;max-width:44ch;margin-top:18px}
-    .hero .signup{margin-top:30px}
-    .hero .signup form{flex-direction:row;gap:10px;align-items:stretch}
-    .hero .signup input[type=email]{width:auto;flex:1}
-    .hero .signup .btn{width:auto;flex:0 0 auto}
-  }
-
-  /* DESKTOP: product beside the decision. Two columns from 1024, copy left and
-     the plan reveal right — the strongest screen we have, and the one that
-     answers "what is this" faster than the paragraph can. */
-  @media(min-width:1024px){
-    header.hero{text-align:left;padding:64px 0 72px}
-    .hero .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:56px;align-items:center}
-    .hero-copy{max-width:none;margin:0}
-    .hero .mark{margin:0}
-    .hero h1{font-size:clamp(40px,3.7vw,54px)}
-    .hero p.lead{margin-left:0;margin-right:0;max-width:42ch}
-    .hero .signup{margin-left:0;margin-right:0}
-    .hero .signup form{justify-content:flex-start}
-    .hero .scarcity,.hero .social-proof{justify-content:flex-start}
-
-    .hero-shot{display:block;width:380px;justify-self:end}
-    /* The mockup is built at 272px. Scaled rather than re-laid-out, so the
-       screen inside keeps the proportions it was tuned at — and clipped at the
-       foot, which is the standard product-shot treatment and beats shrinking
-       a 676px phone until its type is unreadable. */
-    .hero-shot .phone{width:272px;transform:scale(1.24);transform-origin:top left}
-    .hero-shot{height:660px;overflow:hidden;
-      -webkit-mask-image:linear-gradient(to bottom,#000 84%,transparent 100%);
-              mask-image:linear-gradient(to bottom,#000 84%,transparent 100%)}
-    .hero-shot .phone-cap{display:none}
-  }
-
-  /* FORM */
-  .signup{max-width:600px;margin:38px auto 0}
-  .signup form{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-  .signup input[type=email]{flex:1;min-width:240px;background:var(--card);border:1.5px solid var(--line);color:var(--text);font-size:16px;padding:16px 20px;border-radius:var(--radius);outline:none;font-family:var(--sans);transition:border .15s ease}
+  /* ---------- buttons & form ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--head);font-weight:700;font-size:16px;padding:16px 26px;border-radius:999px;cursor:pointer;border:none;transition:transform .15s ease,opacity .15s ease,background .15s ease;text-decoration:none;white-space:nowrap}
+  .btn-primary{background:var(--text);color:#0F1012}
+  .btn-primary:hover{transform:translateY(-1px);opacity:.94}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line-em)}
+  .btn-ghost:hover{border-color:var(--hint)}
+  .signup form{display:flex;gap:10px;flex-wrap:wrap}
+  .signup input[type=email]{flex:1;min-width:230px;background:var(--sheet);border:1px solid var(--line-em);color:var(--text);font-size:16px;padding:16px 20px;border-radius:999px;outline:none;font-family:var(--sans);transition:border .15s ease}
   .signup input[type=email]::placeholder{color:var(--faint)}
-  .signup input[type=email]:focus{border-color:var(--line-em)}
-  .btn{display:inline-block;font-weight:600;font-size:16px;padding:16px 28px;border-radius:var(--radius);cursor:pointer;border:none;font-family:var(--sans);transition:transform .15s ease,opacity .15s ease}
-  .btn-primary{background:var(--text);color:var(--inv)}
-  .btn-primary:hover{transform:translateY(-2px)}
-  .scarcity{margin-top:18px;font-size:14px;color:var(--muted);display:inline-flex;align-items:center;gap:9px}
-  .scarcity .gdot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
-  .formMsg{margin-top:12px;font-size:15px;font-weight:600;color:var(--text)}
-  .formMsg:empty{display:none;margin:0}
-  .micro{margin-top:12px;font-size:13.5px;color:var(--faint)}
-  .social-proof{margin-top:30px;font-size:14px;color:var(--muted)}
-  .social-proof strong{color:var(--text);font-weight:600}
+  .signup input[type=email]:focus{border-color:var(--hint)}
+  .formMsg{min-height:22px;margin-top:10px;font-size:14px;color:var(--text2)}
+  .fine{margin-top:12px;font-size:13px;color:var(--hint);display:flex;align-items:center;gap:8px}
+  .fine .dot{width:7px;height:7px;border-radius:50%;background:var(--success);box-shadow:0 0 0 4px rgba(126,212,160,.14);flex:none}
 
-  /* SECTIONS */
-  section{padding:90px 0}
-  h2.title{font-family:var(--head);font-weight:700;font-size:clamp(28px,4.4vw,44px);letter-spacing:-0.02em;line-height:1.12}
-  h2.title .em{font-weight:400;letter-spacing:-0.01em}
+  /* ---------- nav ---------- */
+  nav.top{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.72);backdrop-filter:saturate(140%) blur(12px);-webkit-backdrop-filter:saturate(140%) blur(12px);border-bottom:1px solid var(--line)}
+  nav.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .brand img{width:34px;height:34px;border-radius:50%}
+  .brand span{font-family:var(--head);font-weight:700;font-size:15px;letter-spacing:-.01em}
+  nav.top .links{display:none;gap:26px;font-size:14px;color:var(--text2)}
+  nav.top .links a{text-decoration:none}
+  nav.top .links a:hover{color:var(--text)}
+  nav.top .btn{padding:10px 18px;font-size:14px}
+  @media(min-width:860px){nav.top .links{display:flex}}
 
-  /* WHY */
-  .why .wrap{max-width:820px}
-  .why h2{margin-bottom:34px}
-  .why p{font-size:18px;color:#E4E4E4;margin-bottom:22px;max-width:680px}
-  .why .em-strong{color:var(--text)}
-
-  /* PREVIEW */
-  .preview{text-align:center}
-  .preview h2{margin-bottom:14px}
-  .preview .sub{max-width:560px;margin:0 auto;color:var(--muted)}
-  .phones{display:flex;gap:30px;justify-content:center;flex-wrap:wrap;margin-top:56px}
-  .phone-col{width:272px}
-  .phone{background:var(--bg);border:1.5px solid var(--line);border-radius:34px;padding:12px;box-shadow:0 30px 70px rgba(0,0,0,.55)}
-  /* One height for all three. The real screens differ in length, but three
-     phones of visibly different heights read as a layout mistake rather than
-     as honesty. The plan reveal is the tallest, so it sets the height. */
-  .screen{background:var(--bg);border-radius:24px;padding:18px 15px;height:652px;overflow:hidden;display:flex;flex-direction:column;text-align:left}
-  .statusbar{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:18px}
-
-  /* shared screen atoms, named for their app counterparts */
-  .eyebrow{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
-  .scr-em{font-family:var(--serif);font-style:italic;font-weight:400;font-size:21px;line-height:1.15;color:var(--text)}
-  .scr-head{font-family:var(--head);font-weight:600;font-size:20px;line-height:1.15;letter-spacing:-0.02em}
-  .scr-sub{font-size:12.5px;color:var(--muted);line-height:1.5}
-  .card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius)}
-  .pill-cta{background:var(--text);color:var(--inv);border-radius:999px;text-align:center;font-weight:600;font-size:14px;padding:13px}
-
-  /* plan reveal */
-  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
-  .stat{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 9px;display:flex;flex-direction:column;justify-content:flex-start}
-  .stat .k{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-  .stat .v{font-family:var(--head);font-weight:600;font-size:13.5px;margin-top:2px;letter-spacing:-0.02em;white-space:nowrap}
-  .stat .s{font-size:8.5px;color:var(--faint);margin-top:2px;line-height:1.3}
-  .chart{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px;margin-top:8px}
-  .chart .ends{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:5px}
-  .cps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:5px}
-  .cp{background:var(--card);border:1.5px solid var(--line);border-radius:9px;padding:6px 2px;text-align:center}
-  .cp .d{font-size:8px;letter-spacing:.08em;color:var(--muted)}
-  .cp .n{font-family:var(--head);font-size:11px;font-weight:600;margin-top:1px}
-  .act{display:flex;align-items:flex-start;gap:9px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;margin-top:5px}
-  .act.first{border-color:var(--line-em)}
-  .act .tick{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--line-em);flex-shrink:0;margin-top:1px}
-  .act .tick.done{background:var(--text);border-color:var(--text);position:relative}
-  .act .tick.done::after{content:'';position:absolute;left:4.4px;top:1.6px;width:3.6px;height:7px;border:solid var(--inv);border-width:0 1.7px 1.7px 0;transform:rotate(45deg)}
-  .act .lbl{font-size:11.5px;line-height:1.35}
-  .act .lbl.done{color:var(--faint);text-decoration:line-through}
-
-  /* today */
-  .today-h{font-family:var(--head);font-weight:700;font-size:24px;letter-spacing:-0.02em;line-height:1}
-  .today-d{font-size:11.5px;color:var(--muted);margin-top:3px}
-  .goalcard{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:14px 0 4px}
-  .goalcard .gname{font-family:var(--head);font-weight:700;font-size:17px;letter-spacing:-0.02em;line-height:1.2}
-  .goalcard .gmeta{font-size:10.5px;color:var(--muted);margin-top:2px}
-  .bignum{font-family:var(--head);font-weight:700;font-size:38px;line-height:1;letter-spacing:-0.03em;margin-top:8px}
-  .dayline{font-size:10.5px;color:var(--muted)}
-  .pbar{height:5px;background:#2A2A2A;border-radius:3px;overflow:hidden;margin:9px 0 11px}
-  .pbar > i{display:block;height:100%;background:var(--text);border-radius:3px}
-  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-  .tile{border:1.5px solid var(--line);border-radius:9px;padding:7px 6px}
-  .tile b{font-family:var(--head);font-size:13px;font-weight:600;display:block;line-height:1}
-  .tile small{font-size:8.5px;color:var(--muted);display:block;margin-top:3px}
-  .sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 4px}
-  .sec-h .t{font-family:var(--head);font-weight:700;font-size:14px;letter-spacing:-0.01em}
-  .sec-h .c{font-size:10.5px;color:var(--muted)}
-  .rule{height:1px;background:var(--line);margin-bottom:2px}
-
-  .phone-cap{text-align:center;font-size:13.5px;color:var(--muted);margin-top:20px;line-height:1.5}
-
-  /* COACH */
-  .coach{text-align:center;border-top:1px solid var(--line)}
-  .coach .wrap{max-width:900px}
-  .coach h2{margin-bottom:14px}
-  .coach .sub{max-width:600px;margin:0 auto;color:var(--muted)}
-  .coach-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px;text-align:left}
-  .coach-card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:24px 22px}
-  .coach-card h3{font-family:var(--head);font-size:17px;font-weight:600;letter-spacing:-0.02em;margin-bottom:10px;line-height:1.25}
-  .coach-card p{font-size:15px;color:var(--muted);line-height:1.55}
-  .coach-card p .w{color:var(--text)}
-  @media(max-width:760px){.coach-grid{grid-template-columns:1fr;gap:12px}}
-
-  /* HOW */
-  .how{text-align:center}
-  .how h2{margin-bottom:56px}
-  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;text-align:left}
-  .step .num{font-family:var(--head);font-size:46px;font-weight:700;color:var(--line);line-height:1;margin-bottom:16px;letter-spacing:-0.02em}
-  .step h3{font-family:var(--head);font-size:19px;font-weight:600;margin-bottom:10px;letter-spacing:-0.02em}
-  .step p{font-size:15.5px;color:var(--muted)}
-
-  /* FOUNDING */
-  .founding{text-align:center;border-top:1px solid var(--line)}
-  .founding .wrap{max-width:720px}
-  .founding h2{margin-bottom:20px}
-  .founding p.intro{font-size:18px;color:#E4E4E4;max-width:600px;margin:0 auto}
-  .founding ul{list-style:none;max-width:440px;margin:30px auto 30px;text-align:left}
-  .founding li{display:flex;gap:13px;align-items:flex-start;font-size:16px;color:#E4E4E4;padding:11px 0;border-bottom:1px solid var(--line)}
-  .founding li:last-child{border-bottom:none}
-  .founding li .ar{color:var(--text);flex-shrink:0}
-  .founding .note{font-size:15px;color:var(--muted);margin-bottom:28px}
-
-  /* FAQ */
-  .faq .wrap{max-width:720px}
-  .faq h2{text-align:center;margin-bottom:44px}
-  details{border-bottom:1px solid var(--line);padding:22px 0}
-  details summary{font-size:17.5px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px}
-  details summary::-webkit-details-marker{display:none}
-  details summary .plus{color:var(--muted);font-size:26px;line-height:1;transition:transform .2s ease}
-  details[open] summary .plus{transform:rotate(45deg);color:var(--text)}
-  details p{margin-top:14px;color:var(--muted);font-size:16px}
-
-  /* FINAL */
-  .final{text-align:center}
-  .final h2{margin-bottom:34px}
-
-  footer{padding:56px 0 48px;text-align:center;border-top:1px solid var(--line)}
-  .foot-copy{margin-top:18px;color:var(--faint);font-size:13.5px}
-  .foot-links{margin-top:12px;font-size:14px}
-  .foot-links a{color:var(--muted);margin:0 8px}
-  .foot-links a:hover{color:var(--text)}
-  .foot-legal{margin-top:10px;font-size:13px;color:var(--faint)}
-  .foot-legal a{color:var(--faint);text-decoration:none}
-  .foot-legal a:hover{color:var(--muted)}
-
-  @media(max-width:760px){
-    .steps{grid-template-columns:1fr;gap:40px}
-    section{padding:64px 0}
+  /* ---------- hero ---------- */
+  .hero{position:relative;padding:72px 0 40px;overflow:hidden}
+  .hero .glow{position:absolute;inset:auto;right:-10%;top:-10%;width:720px;height:720px;border-radius:50%;background:radial-gradient(closest-side,rgba(242,240,235,.14),rgba(242,240,235,.05) 45%,rgba(242,240,235,0) 72%);pointer-events:none;filter:blur(2px)}
+  .hero .grid{display:grid;grid-template-columns:1fr;gap:48px;align-items:center;position:relative}
+  .hero h1{font-size:clamp(40px,6.2vw,66px);font-weight:800;margin:14px 0 6px}
+  .hero h1 .em{display:block;font-size:.92em;color:var(--text2);margin-top:4px}
+  .hero p.lead{font-size:18px;color:var(--text2);max-width:520px;margin:20px 0 28px}
+  .hero .signup{max-width:560px}
+  .proof{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:28px;font-size:13px;color:var(--hint)}
+  .proof b{color:var(--text);font-weight:600}
+  .hero-shot{display:flex;justify-content:center}
+  @media(min-width:900px){
+    .hero{padding:96px 0 64px}
+    .hero .grid{grid-template-columns:1.05fr .95fr;gap:40px}
+    .hero-shot{justify-content:flex-end}
   }
+
+  /* ---------- phone frame ---------- */
+  .phone{position:relative;width:320px;flex:none;background:#000;border-radius:46px;padding:10px;border:1px solid #2A2B30;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03) inset,0 0 120px rgba(242,240,235,.06)}
+  .phone .screen{border-radius:38px;overflow:hidden;background:#000;position:relative;padding-top:14px}
+  .phone .screen img{width:100%;height:auto}
+  .phone.sm{width:250px;border-radius:40px;padding:8px}
+  .phone.sm .screen{border-radius:33px;padding-top:12px}
+  .phone.tall .screen{aspect-ratio:540/1078}
+  .phone-float{animation:floaty 7s ease-in-out infinite}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .fade-bottom .screen{-webkit-mask-image:linear-gradient(to bottom,#000 86%,transparent 100%);mask-image:linear-gradient(to bottom,#000 86%,transparent 100%)}
+
+  /* ---------- goal ticker ---------- */
+  .ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;overflow:hidden;position:relative}
+  .ticker::before,.ticker::after{content:'';position:absolute;top:0;bottom:0;width:120px;z-index:2;pointer-events:none}
+  .ticker::before{left:0;background:linear-gradient(to right,var(--bg),transparent)}
+  .ticker::after{right:0;background:linear-gradient(to left,var(--bg),transparent)}
+  .ticker .track{display:flex;gap:14px;width:max-content;animation:tick 48s linear infinite}
+  .ticker:hover .track{animation-play-state:paused}
+  @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .chip{font-family:var(--head);font-size:13px;font-weight:600;color:var(--text2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 14px;white-space:nowrap}
+  .chip i{font-style:normal;color:var(--faint);font-weight:500}
+
+  /* ---------- sections ---------- */
+  section{padding:88px 0}
+  .sec-head{max-width:640px;margin-bottom:44px}
+  .sec-head h2{font-size:clamp(30px,4.2vw,44px);font-weight:800;margin:12px 0 14px}
+  .sec-head p{font-size:17px;color:var(--text2)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);padding:28px}
+
+  /* why */
+  .why{padding-top:72px}
+  .why .cols{display:grid;grid-template-columns:1fr;gap:28px;align-items:start}
+  .why p{font-size:17px;color:var(--text2);margin-bottom:16px}
+  .why p strong{color:var(--text);font-weight:600}
+  .why .pull{font-size:clamp(24px,3vw,32px);line-height:1.25;color:var(--text)}
+  .why .pull .em{color:var(--text2)}
+  @media(min-width:900px){.why .cols{grid-template-columns:1fr 1fr;gap:64px}}
+
+  /* screens trio */
+  .trio{display:grid;grid-template-columns:1fr;gap:40px}
+  .trio figure{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
+  .trio figcaption{max-width:280px}
+  .trio figcaption b{display:block;font-family:var(--head);font-weight:700;font-size:16px;margin-bottom:6px}
+  .trio figcaption span{font-size:14px;color:var(--hint)}
+  @media(min-width:860px){.trio{grid-template-columns:repeat(3,1fr);gap:24px}}
+
+  /* coach */
+  .coach .cols{display:grid;grid-template-columns:1fr;gap:40px;align-items:center}
+  .coach .list{display:flex;flex-direction:column;gap:14px}
+  .coach .item{display:grid;grid-template-columns:40px 1fr;gap:16px;padding:20px 22px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg)}
+  .coach .n{font-family:var(--head);font-weight:700;font-size:13px;color:var(--faint);padding-top:3px}
+  .coach .item b{display:block;font-family:var(--head);font-weight:700;font-size:17px;margin-bottom:6px}
+  .coach .item p{font-size:15px;color:var(--text2)}
+  .coach .shots{display:flex;justify-content:center;gap:18px}
+  .coach .shots .phone:nth-child(2){margin-top:60px}
+  @media(min-width:960px){.coach .cols{grid-template-columns:1fr 1fr;gap:56px}}
+  @media(max-width:600px){.coach .shots .phone:nth-child(2){display:none}}
+
+  /* how */
+  .steps{display:grid;grid-template-columns:1fr;gap:16px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);padding:28px 26px;position:relative;overflow:hidden}
+  .step .k{font-family:var(--head);font-weight:800;font-size:40px;color:var(--line-em);line-height:1;margin-bottom:18px}
+  .step b{display:block;font-family:var(--head);font-weight:700;font-size:18px;margin-bottom:8px}
+  .step p{font-size:15px;color:var(--text2)}
+  .sweep::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--glow),transparent);opacity:.35;transform:translateX(-100%);animation:sweep 4.5s ease-in-out infinite}
+  .step:nth-child(2).sweep::after{animation-delay:1.5s}.step:nth-child(3).sweep::after{animation-delay:3s}
+  @keyframes sweep{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+  @media(min-width:860px){.steps{grid-template-columns:repeat(3,1fr)}}
+
+  /* offer */
+  .offer{padding-top:40px}
+  .offer .box{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line-em);border-radius:28px;padding:48px 28px;text-align:center}
+  .offer .box::before{content:'';position:absolute;left:50%;top:-220px;transform:translateX(-50%);width:640px;height:440px;border-radius:50%;background:radial-gradient(closest-side,rgba(242,240,235,.12),rgba(242,240,235,0) 70%);pointer-events:none}
+  .offer h2{font-size:clamp(30px,4.4vw,46px);font-weight:800;margin:10px 0 14px;position:relative}
+  .offer .price{font-family:var(--head);font-weight:800;font-size:clamp(44px,7vw,72px);letter-spacing:-.03em;line-height:1;margin:18px 0 6px;position:relative}
+  .offer .price small{font-size:.32em;font-weight:600;color:var(--hint);letter-spacing:0;vertical-align:middle;margin-left:6px}
+  .offer p{color:var(--text2);max-width:560px;margin:0 auto 18px;font-size:17px;position:relative}
+  .offer ul{list-style:none;display:grid;grid-template-columns:1fr;gap:10px;max-width:560px;margin:26px auto 30px;text-align:left;position:relative}
+  .offer li{display:flex;gap:12px;align-items:flex-start;font-size:15px;color:var(--text2);padding:14px 16px;background:var(--sheet);border:1px solid var(--line);border-radius:14px}
+  .offer li .tick{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--success);position:relative;margin-top:1px}
+  .offer li .tick::after{content:'';position:absolute;left:6px;top:3px;width:4px;height:8px;border:solid var(--success);border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+  .offer .signup{max-width:560px;margin:0 auto;position:relative}
+  .offer .signup form{justify-content:center}
+  @media(min-width:700px){.offer .box{padding:64px 56px}.offer ul{grid-template-columns:1fr 1fr}}
+
+  /* faq */
+  .faq{padding-top:40px}
+  details{border-top:1px solid var(--line)}
+  details:last-of-type{border-bottom:1px solid var(--line)}
+  summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;font-family:var(--head);font-weight:600;font-size:17px}
+  summary::-webkit-details-marker{display:none}
+  summary .plus{color:var(--faint);font-size:26px;line-height:1;transition:transform .2s ease;font-weight:300}
+  details[open] summary .plus{transform:rotate(45deg);color:var(--text)}
+  details p{padding:0 0 22px;color:var(--text2);font-size:16px;max-width:720px}
+
+  /* final */
+  .final{text-align:center;padding:72px 0 96px}
+  .final h2{font-size:clamp(32px,5vw,52px);font-weight:800;margin-bottom:14px}
+  .final p{color:var(--text2);font-size:17px;margin-bottom:28px}
+  .final .signup{max-width:560px;margin:0 auto}
+  .final .signup form{justify-content:center}
+
+  footer{border-top:1px solid var(--line);padding:40px 0 48px}
+  footer .wrap{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+  footer .foot-copy{font-size:13px;color:var(--faint)}
+  footer .foot-links,footer .foot-legal{font-size:13px;color:var(--hint);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px}
+  footer a{text-decoration:none}
+  footer a:hover{color:var(--text)}
 </style>
 </head>
 <body>
 
-<header class="hero" id="top">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <img class="mark" src="/logo-mark@1x.png" srcset="/logo-mark@1x.png 1x, /logo-mark@2x.png 2x"
-           width="96" height="96" alt="Powerful Progress" fetchpriority="high" decoding="async" />
-      <p class="eyebrow-hero">AI-powered goal completion</p>
-      <h1>Goals with endpoints.<span class="em">Action over information.</span></h1>
-      <p class="lead">Set a real goal with a deadline. An AI coach writes your daily actions and adjusts when life happens.</p>
+<nav class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/logo-mark@1x.png" srcset="/logo-mark@1x.png 1x, /logo-mark@2x.png 2x" alt="" /><span>Powerful Progress</span></a>
+    <div class="links">
+      <a href="#why">Why</a>
+      <a href="#coach">The coach</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a class="btn btn-primary" href="#join">Join the waitlist</a>
+  </div>
+</nav>
 
-      <div class="signup" id="join">
-        <!-- Kit form 9423654 — submitted via fetch in the script below -->
+<header class="hero">
+  <div class="glow"></div>
+  <div class="wrap grid">
+    <div>
+      <div class="eyebrow reveal">AI goal coach · Launching December 2026</div>
+      <h1 class="reveal d1">Goals with endpoints.<span class="em">Action over information.</span></h1>
+      <p class="lead reveal d2">One real goal with a deadline. A coach that asks the right questions, builds the plan, and tells you exactly what to do today. Then adjusts when life happens.</p>
+      <div class="signup reveal d3" id="join">
+        <!-- Kit form 9423654, submitted by the script at the bottom of the page -->
         <form action="https://app.kit.com/forms/9423654/subscriptions" method="post" id="waitlistForm">
-          <input type="email" name="email_address" placeholder="you@example.com" required aria-label="Email address" />
+          <input type="email" name="email_address" placeholder="you@example.com" required aria-label="Email address" autocomplete="email" />
           <button type="submit" class="btn btn-primary">Join the waitlist</button>
         </form>
-        <div class="scarcity"><span class="gdot"></span><span>First 100 lock in lifetime pricing. <span class="nb">No&nbsp;spam.</span></span></div>
-        <div class="formMsg" id="formMsg" role="status"></div>
-        <p class="social-proof">Built in public for <strong>200,000+</strong> across TikTok, Instagram &amp; YouTube</p>
+        <div class="formMsg" aria-live="polite"></div>
+        <div class="fine"><span class="dot"></span>Everyone on the list gets lifetime access for $49 at launch. No spam.</div>
+      </div>
+      <div class="proof reveal d3">
+        <span>Built in public for <b>200,000+</b> across TikTok, Instagram &amp; YouTube</span>
       </div>
     </div>
-
-    <!-- The plan reveal, reused verbatim from the preview section below.
-         Desktop only (>=1024px): aria-hidden because it is the same content a
-         screen reader already meets further down the page. -->
-    <div class="hero-shot" aria-hidden="true">
-      <div class="phone">
-        <div class="screen">
-          <div class="statusbar"><span>9:41</span><span>&#9679;&#9679;&#9679;&#9679;</span></div>
-          <div class="eyebrow">Your plan is ready</div>
-          <div class="scr-em">Read 1&#8201;000 pages</div>
-
-          <div class="stat-grid">
-            <div class="stat"><div class="k">Daily pace</div><div class="v">11 pages</div><div class="s">1&#8201;000 pages total</div></div>
-            <div class="stat"><div class="k">Deadline</div><div class="v">9 Nov</div><div class="s">90 days from today</div></div>
-            <div class="stat"><div class="k">Finish line</div><div class="v">1&#8201;000 pages</div><div class="s">Read 1&#8201;000 pages</div></div>
-            <div class="stat"><div class="k">Baseline</div><div class="v">6/10</div><div class="s">we build from here</div></div>
-          </div>
-
-          <div class="chart">
-            <svg viewBox="0 0 240 62" width="100%" height="62" preserveAspectRatio="none" aria-hidden="true">
-              <line x1="0" y1="15" x2="240" y2="15" stroke="#2E2E2E" stroke-width="1"/>
-              <line x1="0" y1="35" x2="240" y2="35" stroke="#2E2E2E" stroke-width="1"/>
-              <line x1="0" y1="55" x2="240" y2="55" stroke="#2E2E2E" stroke-width="1"/>
-              <path d="M2 57 C 70 52, 128 33, 238 7" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
-              <circle cx="2" cy="57" r="2.6" fill="#9A9A9A"/>
-              <circle cx="238" cy="7" r="3.2" fill="#FFFFFF"/>
-            </svg>
-            <div class="ends"><span>Today</span><span>Day 90 &mdash; done</span></div>
-          </div>
-
-          <div class="eyebrow" style="margin-top:10px;margin-bottom:0">Checkpoints</div>
-          <div class="cps">
-            <div class="cp"><div class="d">DAY 23</div><div class="n">250</div></div>
-            <div class="cp"><div class="d">DAY 45</div><div class="n">500</div></div>
-            <div class="cp"><div class="d">DAY 68</div><div class="n">750</div></div>
-            <div class="cp"><div class="d">DAY 90</div><div class="n">1&#8201;000</div></div>
-          </div>
-
-          <div class="eyebrow" style="margin-top:12px;margin-bottom:0">Today&rsquo;s actions</div>
-          <div class="act first"><span class="tick"></span><span class="lbl">Read 11 pages</span></div>
-          <div class="act"><span class="tick"></span><span class="lbl">Put the book where you&rsquo;ll see it tonight</span></div>
-          <div class="act"><span class="tick"></span><span class="lbl">Decide the exact time you&rsquo;ll read</span></div>
-        </div>
+    <div class="hero-shot reveal d2">
+      <div class="phone tall phone-float fade-bottom">
+        <div class="screen"><img src="/shots/bench_plan.webp" width="540" height="1078" alt="The app's plan screen for the goal Bench press 100 kg in 12 weeks: weekly pace, deadline, a chart from 92.5 to 100 kg, checkpoints and today's actions" fetchpriority="high" /></div>
       </div>
     </div>
   </div>
 </header>
 
-<section class="why reveal">
-  <div class="wrap">
-    <h2 class="title">Why we're building this</h2>
-    <p>Most goal apps confuse activity with progress. They count check-ins, log streaks, and reward the act of opening the app. Time passes. The goal doesn't move.</p>
-    <p>They reward showing up, not finishing. <span class="em-strong">Habits are not goals. Streaks are not outcomes.</span> A perfect 365-day streak with nothing completed is a beautifully decorated treadmill.</p>
-    <p>Powerful Progress will track completion, not consistency. You'll set a goal with a deadline. Get the day&rsquo;s actions &mdash; paced so the deadline is reachable. The math will take care of itself — you'll take care of the work.</p>
+<div class="ticker" aria-hidden="true">
+  <div class="track">
+    <span class="chip">Bench press 100 kg <i>· 12 weeks</i></span>
+    <span class="chip">Run 10 km under 55 minutes <i>· 18 weeks</i></span>
+    <span class="chip">Quit snus <i>· 70 days</i></span>
+    <span class="chip">Read 20 books <i>· 200 days</i></span>
+    <span class="chip">Save 20 000 kr <i>· 6 months</i></span>
+    <span class="chip">Pass my economics exam <i>· 5 June</i></span>
+    <span class="chip">Half marathon under 2 hours <i>· 16 weeks</i></span>
+    <span class="chip">Learn 500 Spanish words <i>· 10 weeks</i></span>
+    <span class="chip">Pay off 30 000 kr of debt <i>· 6 months</i></span>
+    <span class="chip">Do 50 push-ups in a row <i>· 12 weeks</i></span>
+    <span class="chip">Bench press 100 kg <i>· 12 weeks</i></span>
+    <span class="chip">Run 10 km under 55 minutes <i>· 18 weeks</i></span>
+    <span class="chip">Quit snus <i>· 70 days</i></span>
+    <span class="chip">Read 20 books <i>· 200 days</i></span>
+    <span class="chip">Save 20 000 kr <i>· 6 months</i></span>
+    <span class="chip">Pass my economics exam <i>· 5 June</i></span>
+    <span class="chip">Half marathon under 2 hours <i>· 16 weeks</i></span>
+    <span class="chip">Learn 500 Spanish words <i>· 10 weeks</i></span>
+    <span class="chip">Pay off 30 000 kr of debt <i>· 6 months</i></span>
+    <span class="chip">Do 50 push-ups in a row <i>· 12 weeks</i></span>
   </div>
-</section>
+</div>
 
-<section class="preview reveal">
-  <div class="wrap">
-    <h2 class="title"><span class="em">Designed to finish</span></h2>
-    <p class="sub">Every goal, paced. One number that means something. One question &mdash; did you do the work?</p>
-
-    <div class="phones">
-
-      <!-- (a) THE HOOK — onboarding screen 1.
-           "You start a lot." in Archivo; the second line is the emphasis face,
-           which is the whole pairing in one screen. -->
-      <div class="phone-col">
-        <div class="phone">
-          <div class="screen">
-            <div class="statusbar"><span>9:41</span><span>&#9679;&#9679;&#9679;&#9679;</span></div>
-            <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
-              <div class="scr-head" style="font-size:23px">You start a lot.</div>
-              <div class="scr-em" style="font-size:30px;margin-top:4px">Let&rsquo;s finish something.</div>
-              <p class="scr-sub" style="margin-top:14px;max-width:210px">One real goal. A hard deadline. Daily actions until it&rsquo;s done.</p>
-            </div>
-            <div class="pill-cta">Get started</div>
-          </div>
-        </div>
-        <p class="phone-cap">It starts with one real goal and a hard deadline.</p>
-      </div>
-
-      <!-- (b) THE PLAN REVEAL.
-           Numbers are internally consistent and are numbers the app would
-           actually produce: 1 000 pages over 90 days is ~11/day, and the
-           checkpoints are the app's own quarter marks — round(90 x n/4) days
-           against round(1000 x n/4) pages. -->
-      <div class="phone-col">
-        <div class="phone">
-          <div class="screen">
-            <div class="statusbar"><span>9:41</span><span>&#9679;&#9679;&#9679;&#9679;</span></div>
-            <div class="eyebrow">Your plan is ready</div>
-            <div class="scr-em">Read 1&#8201;000 pages</div>
-
-            <div class="stat-grid">
-              <div class="stat"><div class="k">Daily pace</div><div class="v">11 pages</div><div class="s">1&#8201;000 pages total</div></div>
-              <div class="stat"><div class="k">Deadline</div><div class="v">9 Nov</div><div class="s">90 days from today</div></div>
-              <div class="stat"><div class="k">Finish line</div><div class="v">1&#8201;000 pages</div><div class="s">Read 1&#8201;000 pages</div></div>
-              <div class="stat"><div class="k">Baseline</div><div class="v">6/10</div><div class="s">we build from here</div></div>
-            </div>
-
-            <div class="chart">
-              <svg viewBox="0 0 240 62" width="100%" height="62" preserveAspectRatio="none" aria-hidden="true">
-                <line x1="0" y1="15" x2="240" y2="15" stroke="#2E2E2E" stroke-width="1"/>
-                <line x1="0" y1="35" x2="240" y2="35" stroke="#2E2E2E" stroke-width="1"/>
-                <line x1="0" y1="55" x2="240" y2="55" stroke="#2E2E2E" stroke-width="1"/>
-                <path d="M2 57 C 70 52, 128 33, 238 7" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
-                <circle cx="2" cy="57" r="2.6" fill="#9A9A9A"/>
-                <circle cx="238" cy="7" r="3.2" fill="#FFFFFF"/>
-              </svg>
-              <div class="ends"><span>Today</span><span>Day 90 &mdash; done</span></div>
-            </div>
-
-            <div class="eyebrow" style="margin-top:10px;margin-bottom:0">Checkpoints</div>
-            <div class="cps">
-              <div class="cp"><div class="d">DAY 23</div><div class="n">250</div></div>
-              <div class="cp"><div class="d">DAY 45</div><div class="n">500</div></div>
-              <div class="cp"><div class="d">DAY 68</div><div class="n">750</div></div>
-              <div class="cp"><div class="d">DAY 90</div><div class="n">1&#8201;000</div></div>
-            </div>
-
-            <div class="eyebrow" style="margin-top:12px;margin-bottom:0">Today&rsquo;s actions</div>
-            <div class="act first"><span class="tick"></span><span class="lbl">Read 11 pages</span></div>
-            <div class="act"><span class="tick"></span><span class="lbl">Put the book where you&rsquo;ll see it tonight</span></div>
-            <div class="act"><span class="tick"></span><span class="lbl">Decide the exact time you&rsquo;ll read</span></div>
-          </div>
-        </div>
-        <p class="phone-cap">A goal becomes a paced plan &mdash; with checkpoints, and the actions for today.</p>
-      </div>
-
-      <!-- (c) TODAY.
-           Progress is measured over the WHOLE plan, so a strong fortnight of a
-           90-day goal reads 15%, not 100%. Any bigger number here would be one
-           the app cannot produce. -->
-      <div class="phone-col">
-        <div class="phone">
-          <div class="screen">
-            <div class="statusbar"><span>9:41</span><span>&#9679;&#9679;&#9679;&#9679;</span></div>
-            <div class="today-h">Today</div>
-            <div class="today-d">Tue, Aug 11</div>
-
-            <div class="goalcard">
-              <div class="eyebrow" style="margin-bottom:5px">Goal progress</div>
-              <div class="gname">Complete 60 workouts</div>
-              <div class="gmeta">60 workouts &middot; 90 days</div>
-              <div class="bignum">15%</div>
-              <div class="dayline">Day 14 of 90</div>
-              <div class="pbar"><i style="width:15%"></i></div>
-              <div class="tiles">
-                <div class="tile"><b>76</b><small>Days left</small></div>
-                <div class="tile"><b>13/14</b><small>Shown up</small></div>
-                <div class="tile"><b>12/14</b><small>Completed</small></div>
-              </div>
-            </div>
-
-            <div class="sec-h"><span class="t">Daily Micro-Actions</span><span class="c">1/3 done</span></div>
-            <div class="rule"></div>
-            <div class="act first"><span class="tick done"></span><span class="lbl done">Complete 1 session</span></div>
-            <div class="act"><span class="tick"></span><span class="lbl">Lay your kit out before you leave</span></div>
-            <div class="act"><span class="tick"></span><span class="lbl">Name the exact hour you&rsquo;ll train</span></div>
-          </div>
-        </div>
-        <p class="phone-cap">The work, not the decoration. Tick what you did &mdash; the plan does the arithmetic.</p>
-      </div>
-
+<section class="why" id="why">
+  <div class="wrap cols">
+    <div class="reveal">
+      <div class="eyebrow">Why we're building this</div>
+      <p class="pull head" style="margin-top:14px">Most goal apps count check-ins and streaks. <span class="em">Time passes. The goal doesn't move.</span></p>
+    </div>
+    <div class="reveal d1">
+      <p>They reward showing up, not finishing. <strong>Habits are not goals. Streaks are not outcomes.</strong> A perfect 365-day streak with nothing completed is a beautifully decorated treadmill.</p>
+      <p>Powerful Progress tracks completion. You set a goal with a deadline. The coach works out the pace, writes today's actions, and keeps the numbers honest. <strong>The maths takes care of itself. You take care of the work.</strong></p>
     </div>
   </div>
 </section>
 
-<section class="coach reveal">
+<section id="screens">
   <div class="wrap">
-    <h2 class="title"><span class="em">It plans. You show up.</span></h2>
-    <p class="sub">A coach reads where the goal actually is, and writes what the day actually needs.</p>
-
-    <div class="coach-grid">
-      <div class="coach-card">
-        <h3>It writes each period&rsquo;s actions</h3>
-        <p>Sized to the deadline, and to <span class="w">what you said stopped you last time</span>. Not a template, and not the same list every morning.</p>
-      </div>
-      <div class="coach-card">
-        <h3>It adjusts before it asks</h3>
-        <p>Fall behind and the pace absorbs it quietly. It only opens a conversation about <span class="w">extending the deadline or lowering the target</span> when catching up would take more than the goal asked for in the first place.</p>
-      </div>
-      <div class="coach-card">
-        <h3>It says when a goal isn&rsquo;t yours to promise</h3>
-        <p>&ldquo;Lift 100&#8239;kg&rdquo; depends on programming and recovery. It will tell you so, and offer <span class="w">&ldquo;complete 40 workouts&rdquo;</span> instead. We don&rsquo;t write training programs &mdash; we make sure you show up.</p>
-      </div>
+    <div class="sec-head reveal">
+      <div class="eyebrow">What you see</div>
+      <h2>One goal. One plan. <span class="em">Today's work.</span></h2>
+      <p>Real screens from the app, not mock-ups.</p>
+    </div>
+    <div class="trio">
+      <figure class="reveal">
+        <div class="phone sm tall"><div class="screen"><img src="/shots/halfmarathon_plan.webp" width="540" height="1078" loading="lazy" alt="Plan screen: Run a half marathon under 2 hours, 4 runs a week, a chart from 2:10:00 to 2:00:00 and checkpoints in time" /></div></div>
+        <figcaption><b>A plan with a finish line</b><span>Your pace, the deadline, checkpoints on the way, and a chart that follows the plan.</span></figcaption>
+      </figure>
+      <figure class="reveal d1">
+        <div class="phone sm tall"><div class="screen"><img src="/shots/today_squat.webp" width="540" height="1078" loading="lazy" alt="The Today screen: a goal card with progress, days left, and today's actions" /></div></div>
+        <figcaption><b>Today, and only today</b><span>One main action that moves the number, plus the small thing that makes it happen.</span></figcaption>
+      </figure>
+      <figure class="reveal d2">
+        <div class="phone sm tall"><div class="screen"><img src="/shots/squat_session.webp" width="540" height="1078" loading="lazy" alt="A session written out step by step: warm-up, working sets with weights, accessories and an easy end" /></div></div>
+        <figcaption><b>The session, written out</b><span>Sets, weights, rests and minutes. Built from your max and your days, not a template.</span></figcaption>
+      </figure>
     </div>
   </div>
 </section>
 
-<section class="how reveal">
+<section class="coach" id="coach">
+  <div class="wrap cols">
+    <div>
+      <div class="sec-head reveal" style="margin-bottom:28px">
+        <div class="eyebrow">The coach</div>
+        <h2>It plans. <span class="em">You show up.</span></h2>
+        <p>Before it plans anything, it asks: where you are today, what stopped you last time, how many days you really have.</p>
+      </div>
+      <div class="list">
+        <div class="item reveal"><div class="n">01</div><div><b>It writes each day's actions</b><p>Sized to the deadline and to what you said. Not the same list every morning.</p></div></div>
+        <div class="item reveal d1"><div class="n">02</div><div><b>It adjusts before it asks</b><p>Miss a day and what's left is spread over the days that are left. No catch-up day, no shame. It only opens a conversation about the deadline when the goal truly needs it.</p></div></div>
+        <div class="item reveal d2"><div class="n">03</div><div><b>It's honest about what's realistic</b><p>Bench 85 to 100 kg in 12 weeks? It tells you what the time allows, and offers a target or a date that holds.</p></div></div>
+        <div class="item reveal d3"><div class="n">04</div><div><b>It counts what you actually did</b><p>Log the lift, the run or the day you kept. The plan moves from there, and so does the next session.</p></div></div>
+      </div>
+    </div>
+    <div class="shots reveal d1">
+      <div class="phone sm tall"><div class="screen"><img src="/shots/snus_plan.webp" width="540" height="1078" loading="lazy" alt="Plan screen for Quit snus: 70 snus-free days in 70 days, with today's actions" /></div></div>
+      <div class="phone sm tall"><div class="screen"><img src="/shots/insights_5k.webp" width="540" height="1078" loading="lazy" alt="Insights for Run 5 km under 25 minutes: your line against the plan" /></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
   <div class="wrap">
-    <h2 class="title">How it works</h2>
+    <div class="sec-head reveal">
+      <div class="eyebrow">How it works</div>
+      <h2>Three steps. <span class="em">Then the work.</span></h2>
+    </div>
     <div class="steps">
-      <div class="step">
-        <div class="num">01</div>
-        <h3>Set a goal with a deadline</h3>
-        <p>No vague intentions. Pick something real, give it an end date.</p>
-      </div>
-      <div class="step">
-        <div class="num">02</div>
-        <h3>Get your daily action</h3>
-        <p>Powerful Progress writes the day&rsquo;s actions &mdash; the one that moves the number, plus the small thing that makes it happen.</p>
-      </div>
-      <div class="step">
-        <div class="num">03</div>
-        <h3>Do the work</h3>
-        <p>Check it off when it's done. The math takes care of itself.</p>
+      <div class="step sweep reveal"><div class="k">01</div><b>Name a real goal</b><p>With a number and an end date. "Run 10 km under 55 minutes by April." Not "get fitter."</p></div>
+      <div class="step sweep reveal d1"><div class="k">02</div><b>Answer a few questions</b><p>Where you are now, what got in the way before, which days you have. The coach builds the plan from your answers.</p></div>
+      <div class="step sweep reveal d2"><div class="k">03</div><b>Do today's action</b><p>Tick it off. The number moves. Tomorrow is already written.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="offer">
+  <div class="wrap">
+    <div class="box reveal">
+      <div class="eyebrow">Founding offer · waitlist only</div>
+      <h2>Lifetime access.<br/>One payment.</h2>
+      <div class="price">$49<small>once</small></div>
+      <p>Everyone on the waitlist gets the founding offer by email before launch in December 2026. Lifetime access to Powerful Progress for a single payment. Never a subscription.</p>
+      <ul>
+        <li><span class="tick"></span>Lifetime access for one payment of $49</li>
+        <li><span class="tick"></span>The lowest price Powerful Progress will ever offer</li>
+        <li><span class="tick"></span>Every future update included</li>
+        <li><span class="tick"></span>A direct line to shape what gets built next</li>
+      </ul>
+      <div class="signup">
+        <form action="https://app.kit.com/forms/9423654/subscriptions" method="post" id="waitlistForm2">
+          <input type="email" name="email_address" placeholder="you@example.com" required aria-label="Email address" autocomplete="email" />
+          <button type="submit" class="btn btn-primary">Reserve founding access</button>
+        </form>
+        <div class="formMsg" aria-live="polite"></div>
+        <div class="fine" style="justify-content:center"><span class="dot"></span>Joining is free. The offer lands in your inbox before launch.</div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="founding reveal">
+<section class="faq" id="faq">
   <div class="wrap">
-    <h2 class="title"><span class="em">The first 100 get lifetime.</span></h2>
-    <p class="intro">Before launch, everyone on the waitlist gets the founding offer first: lifetime access at a very low one-time price — no subscription, ever. But only the first 100 people to claim it get the deal. Once those 100 spots are gone, the founding price is gone for good.</p>
-    <ul>
-      <li><span class="ar">→</span> Lifetime access for a single payment — never a subscription</li>
-      <li><span class="ar">→</span> The lowest price Powerful Progress will ever offer, locked in forever</li>
-      <li><span class="ar">→</span> A direct line to shape what gets built next</li>
-    </ul>
-    <p class="note">Joining the waitlist is free — the founding offer lands in your inbox before launch.</p>
-    <a href="#top" class="btn btn-primary">Reserve founding access</a>
+    <div class="sec-head reveal">
+      <div class="eyebrow">Good to know</div>
+      <h2>Questions</h2>
+    </div>
+    <div class="reveal">
+      <details><summary>What do I get for joining the waitlist?<span class="plus">+</span></summary><p>The founding offer: lifetime access to Powerful Progress for a single payment of $49, sent to everyone on the list before launch. One payment, no subscription, every future update included.</p></details>
+      <details><summary>Does it cost anything to join?<span class="plus">+</span></summary><p>No. Joining the waitlist is free. You only pay if you take the founding offer when it arrives.</p></details>
+      <details><summary>When does it launch?<span class="plus">+</span></summary><p>December 2026. The waitlist gets the link first, before it goes out on Instagram, YouTube and TikTok.</p></details>
+      <details><summary>iPhone or Android?<span class="plus">+</span></summary><p>iPhone first. Android follows after launch, and everyone on the list is told when it's ready.</p></details>
+      <details><summary>Is this just another habit tracker?<span class="plus">+</span></summary><p>No. A habit tracker counts days. Powerful Progress is built around goals with an end: a number, a deadline, and a plan that gets you there. When the goal is done, it's done.</p></details>
+      <details><summary>What if I'm not sure what my goal is?<span class="plus">+</span></summary><p>Type what you have in mind, even vaguely. The coach asks what it needs to know and turns it into something with a number and a date. If the goal isn't realistic in the time you have, it says so and offers one that is.</p></details>
+    </div>
   </div>
 </section>
 
-<section class="faq reveal">
+<section class="final">
   <div class="wrap">
-    <h2 class="title">Good to know</h2>
-    <details open>
-      <summary>What do I get for joining the waitlist? <span class="plus">+</span></summary>
-      <p>A founding spot: lifetime access at the lowest price Powerful Progress will ever offer, for the first 100 people only. One payment, no subscription, locked in forever.</p>
-    </details>
-    <details>
-      <summary>Does it cost anything to join? <span class="plus">+</span></summary>
-      <p>No. Joining the waitlist is completely free. You only decide whether to claim founding access when we launch.</p>
-    </details>
-    <details>
-      <summary>When does it launch? <span class="plus">+</span></summary>
-      <p>We're building in public and getting close. Join the waitlist and you'll be the first to know the exact date — and first in line for a founding lifetime spot.</p>
-    </details>
-    <details>
-      <summary>iPhone or Android? <span class="plus">+</span></summary>
-      <p>Built iOS-first. Android is planned.</p>
-    </details>
-    <details>
-      <summary>Is this just another habit tracker? <span class="plus">+</span></summary>
-      <p>No. Habit trackers reward showing up. Powerful Progress is a goal completion system — it tracks whether your goal actually moves toward a deadline, not how many days in a row you opened the app.</p>
-    </details>
-  </div>
-</section>
-
-<section class="final reveal">
-  <div class="wrap">
-    <h2 class="title"><span class="em">Be first in line.</span></h2>
-    <div class="signup">
-      <form action="https://app.kit.com/forms/9423654/subscriptions" method="post" id="waitlistForm2">
-        <input type="email" name="email_address" placeholder="you@example.com" required aria-label="Email address" />
+    <h2 class="reveal">Be first in line.</h2>
+    <p class="reveal d1">No spam. Just the build, and the founding offer before launch.</p>
+    <div class="signup reveal d2">
+      <form action="https://app.kit.com/forms/9423654/subscriptions" method="post" id="waitlistForm3">
+        <input type="email" name="email_address" placeholder="you@example.com" required aria-label="Email address" autocomplete="email" />
         <button type="submit" class="btn btn-primary">Join the waitlist</button>
       </form>
-      <div class="formMsg" id="formMsg2" role="status"></div>
-      <div class="micro">No spam. Just the build, and early access before launch.</div>
+      <div class="formMsg" aria-live="polite"></div>
     </div>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    <div class="emblem small"><span>Powerful</span><span class="em-line"></span><span>Progress</span></div>
+    <a class="brand" href="/"><img src="/logo-mark@1x.png" srcset="/logo-mark@1x.png 1x, /logo-mark@2x.png 2x" alt="" /><span>Powerful Progress</span></a>
     <div class="foot-copy">© Powerful Progress 2026</div>
     <div class="foot-links">
       <a href="https://instagram.com/powerful.progress" target="_blank" rel="noopener">Instagram</a>·
       <a href="https://tiktok.com/@powerful.progress72" target="_blank" rel="noopener">TikTok</a>·
-      <a href="https://youtube.com/@powerfulprogress72" target="_blank" rel="noopener">YouTube</a>·
-      <a href="https://facebook.com/" target="_blank" rel="noopener">Facebook</a>
+      <a href="https://youtube.com/@powerfulprogress72" target="_blank" rel="noopener">YouTube</a>
     </div>
     <div class="foot-legal"><a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; <a href="/support">Support</a> &middot; <a href="/delete-account">Delete account</a></div>
   </div>
@@ -597,7 +427,7 @@
     els.forEach(function(e){ io.observe(e); });
   })();
 
-  // Waitlist signup → Kit (fetch submit, keeps the visitor on the page)
+  // Waitlist signup → Kit
   (function(){
     var ENDPOINT = 'https://app.kit.com/forms/9423654/subscriptions';
 
@@ -622,9 +452,9 @@
     getSource(); // capture ?src= on first load, before the visitor scrolls
 
     // Kit sometimes answers a bare POST with a reCAPTCHA "guard" page (a 302 to /forms/guards/...).
-    // With mode:'no-cors' that failed silently while the page still said "You're in." (Sept and Dec 2026).
-    // Now: ask for JSON, read the real answer, and if Kit wants a security check, open Kit's own page
-    // in a new tab so the visitor can finish there. Only say "You're in" when Kit confirmed it.
+    // A background request cannot follow that, and an older version of this page said "You're in"
+    // anyway (Sept and Dec 2026). Now: ask for JSON and read Kit's real answer. On success, say so.
+    // On anything else, send the form the plain way so Kit shows its own check and success page.
     function wire(form){
       if(!form) return;
       var msg = form.parentNode.querySelector('.formMsg');
@@ -643,21 +473,17 @@
           .then(function(res){
             var data = null; try{ data = JSON.parse(res.text); }catch(err){}
             if(data && data.status === 'success'){ return ok(); }
-            if(data && data.status === 'quarantined' && data.redirect_url){ return guard(data.redirect_url); }
-            if(/\/forms\/guards\//.test(res.url) || /security check/i.test(res.text)){ return guard(res.url); }
             if(data && data.errors && data.errors.length){ return fail(data.errors.join(' ')); }
-            return guard(null);
+            return guard();
           })
-          .catch(function(){ return guard(null); });
+          .catch(function(){ return guard(); });
         function ok(){
           if(msg){ msg.textContent = "You're in. Your first email lands within a minute — check Promotions if it isn't in your inbox."; }
           form.reset();
           if(btn){ btn.disabled = false; btn.textContent = label; }
         }
-        function guard(url){
-          // Kit wants a human check (its answer was a redirect to /forms/guards/..., which a background
-          // request cannot follow). Send the form the plain way instead: Kit shows its own check, then
-          // its success page. form.submit() skips this listener, so it does not loop.
+        function guard(){
+          // Kit wants a human check. form.submit() skips this listener, so it does not loop.
           if(msg){ msg.textContent = "One more step: a quick security check on the next page."; }
           var src = form.querySelector('input[name="fields[source]"]');
           if(!src){ src = document.createElement('input'); src.type = 'hidden'; src.name = 'fields[source]'; form.appendChild(src); }
@@ -673,6 +499,7 @@
     }
     wire(document.getElementById('waitlistForm'));
     wire(document.getElementById('waitlistForm2'));
+    wire(document.getElementById('waitlistForm3'));
   })();
 </script>
 </body>

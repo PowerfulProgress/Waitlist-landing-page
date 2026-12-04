@@ -621,6 +621,10 @@
     }
     getSource(); // capture ?src= on first load, before the visitor scrolls
 
+    // Kit sometimes answers a bare POST with a reCAPTCHA "guard" page (a 302 to /forms/guards/...).
+    // With mode:'no-cors' that failed silently while the page still said "You're in." (Sept and Dec 2026).
+    // Now: ask for JSON, read the real answer, and if Kit wants a security check, open Kit's own page
+    // in a new tab so the visitor can finish there. Only say "You're in" when Kit confirmed it.
     function wire(form){
       if(!form) return;
       var msg = form.parentNode.querySelector('.formMsg');
@@ -634,10 +638,32 @@
         if(btn){ btn.disabled = true; btn.textContent = 'Joining…'; }
         var body = new URLSearchParams(); body.append('email_address', email);
         body.append('fields[source]', getSource());
-        fetch(ENDPOINT, { method:'POST', mode:'no-cors', body: body }).then(done).catch(done);
-        function done(){
+        fetch(ENDPOINT, { method:'POST', headers:{ 'Accept':'application/json' }, body: body })
+          .then(function(r){ return r.text().then(function(t){ return { ok: r.ok, url: r.url || '', text: t }; }); })
+          .then(function(res){
+            var data = null; try{ data = JSON.parse(res.text); }catch(err){}
+            if(data && data.status === 'success'){ return ok(); }
+            if(data && data.status === 'quarantined' && data.redirect_url){ return guard(data.redirect_url); }
+            if(/\/forms\/guards\//.test(res.url) || /security check/i.test(res.text)){ return guard(res.url); }
+            if(data && data.errors && data.errors.length){ return fail(data.errors.join(' ')); }
+            return guard(null);
+          })
+          .catch(function(){ return guard(null); });
+        function ok(){
           if(msg){ msg.textContent = "You're in. Your first email lands within a minute — check Promotions if it isn't in your inbox."; }
           form.reset();
+          if(btn){ btn.disabled = false; btn.textContent = label; }
+        }
+        function guard(url){
+          // Kit wants a human check: hand over to Kit's own form in a new tab with the email prefilled.
+          if(msg){ msg.textContent = "One more step: finish the quick security check in the tab that just opened."; }
+          var fallback = 'https://powerfulprogress.kit.com/' + '?email=' + encodeURIComponent(email);
+          var w = window.open(url || fallback, '_blank', 'noopener');
+          if(!w){ if(msg){ msg.textContent = "One more step: tap the button again to finish signing up on Kit."; } if(btn){ btn.onclick = function(ev){ ev.preventDefault(); location.href = url || fallback; }; } }
+          if(btn){ btn.disabled = false; btn.textContent = label; }
+        }
+        function fail(text){
+          if(msg){ msg.textContent = text || "That didn't go through. Check the address and try again."; }
           if(btn){ btn.disabled = false; btn.textContent = label; }
         }
       });

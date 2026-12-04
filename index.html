@@ -655,12 +655,11 @@
           if(btn){ btn.disabled = false; btn.textContent = label; }
         }
         function guard(url){
-          // Kit wants a human check: hand over to Kit's own form in a new tab with the email prefilled.
-          if(msg){ msg.textContent = "One more step: finish the quick security check in the tab that just opened."; }
-          var fallback = 'https://powerfulprogress.kit.com/' + '?email=' + encodeURIComponent(email);
-          var w = window.open(url || fallback, '_blank', 'noopener');
-          if(!w){ if(msg){ msg.textContent = "One more step: tap the button again to finish signing up on Kit."; } if(btn){ btn.onclick = function(ev){ ev.preventDefault(); location.href = url || fallback; }; } }
-          if(btn){ btn.disabled = false; btn.textContent = label; }
+          // Kit wants a human check. Pop-ups opened after a network call are often blocked, so go there
+          // in this tab: the visitor ticks the box on Kit's page and lands on Kit's own success page.
+          var target = url || ('https://powerfulprogress.kit.com/?email=' + encodeURIComponent(email));
+          if(msg){ msg.textContent = "One more step: a quick security check on the next page."; }
+          setTimeout(function(){ location.href = target; }, 600);
         }
         function fail(text){
           if(msg){ msg.textContent = text || "That didn't go through. Check the address and try again."; }

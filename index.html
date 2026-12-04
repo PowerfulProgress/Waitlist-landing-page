@@ -204,6 +204,38 @@
   footer .foot-links,footer .foot-legal{font-size:13px;color:var(--hint);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px}
   footer a{text-decoration:none}
   footer a:hover{color:var(--text)}
+
+  .swipe-hint{display:none}
+  /* ---------- phone-size layout ---------- */
+  @media(max-width:859px){
+    section{padding:56px 0}
+    .sec-head{margin-bottom:28px}
+    .hero{padding:56px 0 24px}
+    .hero .grid{gap:36px}
+    .hero-shot .phone .screen{max-height:460px}
+    .hero-shot .phone{width:280px}
+    .why .cols{gap:18px}
+    /* the three screens: a swipe row, one phone at a time */
+    .trio{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 24px 12px;margin:0 -24px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .trio::-webkit-scrollbar{display:none}
+    .trio figure{flex:0 0 82%;scroll-snap-align:center}
+    .trio .phone.sm{width:240px}
+    .trio .phone.sm .screen{max-height:430px}
+    .trio figcaption{max-width:none;padding:0 6px}
+    .swipe-hint{display:block;font-size:12px;color:var(--faint);margin-top:6px;letter-spacing:.04em}
+    .coach .shots .phone.sm .screen{max-height:460px}
+    .coach .cols{gap:28px}
+    .coach .list{gap:10px}
+    .coach .item{padding:16px 18px;gap:12px;grid-template-columns:30px 1fr}
+    .steps{gap:12px}
+    .step{padding:22px 20px}
+    .step .k{font-size:32px;margin-bottom:12px}
+    .offer .box{padding:40px 20px;border-radius:22px}
+    .offer ul{gap:8px;margin:20px auto 24px}
+    .final{padding:48px 0 72px}
+    .ticker{padding:12px 0}
+  }
+  .phone .screen.capped{-webkit-mask-image:linear-gradient(to bottom,#000 84%,transparent 100%);mask-image:linear-gradient(to bottom,#000 84%,transparent 100%)}
 </style>
 </head>
 <body>
@@ -292,19 +324,19 @@
     <div class="sec-head reveal">
       <div class="eyebrow">What you see</div>
       <h2>One goal. One plan. <span class="em">Today's work.</span></h2>
-      <p>Real screens from the app, not mock-ups.</p>
+      <p>Real screens from the app, not mock-ups.</p><span class="swipe-hint">Swipe →</span>
     </div>
     <div class="trio">
       <figure class="reveal">
-        <div class="phone sm tall"><div class="screen"><img src="/shots/halfmarathon_plan.webp" width="540" height="1078" loading="lazy" alt="Plan screen: Run a half marathon under 2 hours, 4 runs a week, a chart from 2:10:00 to 2:00:00 and checkpoints in time" /></div></div>
+        <div class="phone sm tall"><div class="screen capped"><img src="/shots/halfmarathon_plan.webp" width="540" height="1078" alt="Plan screen: Run a half marathon under 2 hours, 4 runs a week, a chart from 2:10:00 to 2:00:00 and checkpoints in time" /></div></div>
         <figcaption><b>A plan with a finish line</b><span>Your pace, the deadline, checkpoints on the way, and a chart that follows the plan.</span></figcaption>
       </figure>
       <figure class="reveal d1">
-        <div class="phone sm tall"><div class="screen"><img src="/shots/today_squat.webp" width="540" height="1078" loading="lazy" alt="The Today screen: a goal card with progress, days left, and today's actions" /></div></div>
+        <div class="phone sm tall"><div class="screen capped"><img src="/shots/today_squat.webp" width="540" height="1078" alt="The Today screen: a goal card with progress, days left, and today's actions" /></div></div>
         <figcaption><b>Today, and only today</b><span>One main action that moves the number, plus the small thing that makes it happen.</span></figcaption>
       </figure>
       <figure class="reveal d2">
-        <div class="phone sm tall"><div class="screen"><img src="/shots/squat_session.webp" width="540" height="1078" loading="lazy" alt="A session written out step by step: warm-up, working sets with weights, accessories and an easy end" /></div></div>
+        <div class="phone sm tall"><div class="screen capped"><img src="/shots/squat_session.webp" width="540" height="1078" alt="A session written out step by step: warm-up, working sets with weights, accessories and an easy end" /></div></div>
         <figcaption><b>The session, written out</b><span>Sets, weights, rests and minutes. Built from your max and your days, not a template.</span></figcaption>
       </figure>
     </div>
@@ -327,8 +359,8 @@
       </div>
     </div>
     <div class="shots reveal d1">
-      <div class="phone sm tall"><div class="screen"><img src="/shots/snus_plan.webp" width="540" height="1078" loading="lazy" alt="Plan screen for Quit snus: 70 snus-free days in 70 days, with today's actions" /></div></div>
-      <div class="phone sm tall"><div class="screen"><img src="/shots/insights_5k.webp" width="540" height="1078" loading="lazy" alt="Insights for Run 5 km under 25 minutes: your line against the plan" /></div></div>
+      <div class="phone sm tall"><div class="screen capped"><img src="/shots/snus_plan.webp" width="540" height="1078" alt="Plan screen for Quit snus: 70 snus-free days in 70 days, with today's actions" /></div></div>
+      <div class="phone sm tall"><div class="screen capped"><img src="/shots/insights_5k.webp" width="540" height="1078" alt="Insights for Run 5 km under 25 minutes: your line against the plan" /></div></div>
     </div>
   </div>
 </section>
